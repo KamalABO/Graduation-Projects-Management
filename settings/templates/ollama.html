@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="{% static 'css/ollama.css' %}">
+<script src="{% static 'js/pages/ollama.js' %}"></script>
+
+<div class="generator-section" role="main" aria-label="Language model interface">
+  <h1>MET Language Model</h1>
+
+  <div class="generated-text-container">
+    <div class="generated-text" aria-live="polite" aria-atomic="true">
+      <h2>Generated Output</h2>
+      <div id="output" tabindex="0">Enter your prompt and click "Generate" to see the magic happen...</div>
+    </div>
+  </div>
+
+  <div class="input-form">
+    <form id="aiForm" onsubmit="sendRequest(event)" aria-label="Text input form">
+      <div class="input-with-button">
+        <textarea
+            id="input_text"
+            name="input_text"
+            placeholder="Type your prompt here... (e.g., 'Explain quantum computing in simple terms')"
+            aria-required="true"
+            aria-describedby="output"
+        ></textarea>
+        
+        <button type="submit" class="inline-btn" aria-label="Generate text" id="submitBtn">
+            <span id="btnText">send</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  async function sendRequest(event) {
+    event.preventDefault();
+
+    const inputText = document.getElementById('input_text').value.trim();
+    const outputDiv = document.getElementById('output');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    
+    if (!inputText) {
+      outputDiv.innerHTML = '<div style="color: #e74c3c;">Please enter some text to generate a response.</div>';
+      return;
+    }
+
+    // Show loading state
+    submitBtn.disabled = true;
+    btnText.innerHTML = '<div class="loading"></div>';
+    outputDiv.innerHTML = '<div style="color: #3498db;">Generating response... Please wait.</div>';
+
+    const formData = new FormData();
+    formData.append('input_text', inputText);
+
+    try {
+      const response = await fetch("{% url 'generate' %}", {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: formData
+      });
+
+      if (!response.ok) throw new Error('Network response was not ok');
+
+      const data = await response.json();
+      
+      // Clear and type the response
+      outputDiv.innerHTML = '';
+      typeText(data.generated_text, outputDiv);
+      
+    } catch (error) {
+      outputDiv.innerHTML = '<div style="color: #e74c3c;">Error: ' + error.message + '</div>';
+      console.error('Error:', error);
+    } finally {
+      // Reset button state
+      submitBtn.disabled = false;
+      btnText.textContent = 'ارسال';
+    }
+  }
+
+  function typeText(text, element, delay = 10) {
+    // Remove any HTML-like tags for safety
+    const cleanText = text.replace(/<[^>]*>/g, '');
+    
+    let index = 0;
+    element.innerHTML = '';
+    
+    function typeChar() {
+      if (index < cleanText.length) {
+        // Add character with proper HTML escaping
+        element.innerHTML += cleanText.charAt(index)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+        
+        // Scroll to bottom
+        element.scrollTop = element.scrollHeight;
+        
+        index++;
+        setTimeout(typeChar, delay);
+      }
+    }
+    
+    typeChar();
+  }
+</script>
+{% endblock %}

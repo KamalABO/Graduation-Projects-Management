@@ -1,0 +1,103 @@
+<div class="row">
+    {% for project in projects %}
+        <!-- Modal -->
+        <div class="modal fade product-quickview-modal" id="projectQuickView{{ project.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content text-center">
+                    <button type="button" class="close-btn" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+                    <div class="bj_book_single flex-column">
+                        <h2>{{ project.title }}</h2>
+                        <div class="bj_book_img flip col-lg-12" style="height:275px">
+                            <div class="special-offers-page-select mt-4 d-flex overflow-auto">
+                                {% if project.project_image.all %}
+                                    {% for project_image in  project.project_image.all %}
+                                         <img  style="margin-left:15px; width:40%; height:250px;" src="{{ project_image.image.url }}" alt="">
+                                     {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="bj_book_details mt-5">
+                            <h2>{{ project.title_ar }}</h2>
+                            <p>{{ project.sub_description }}.</p>
+                            <ul class="product_meta list-unstyled p-0 row">
+                                <li class="col-lg-6">تاريخ النشر : {{ project.created_at }}</li>
+                                <li class="col-lg-6">المجال : {{ project.category }}</li>
+                                <li class="col-lg-6">الدكتور :
+                                    {% if project.doctor %}
+                                        {{ project.doctor }}
+                                    {% else %}
+                                        <span class="no-data">لا يوجد دكتور.</span>
+                                    {% endif %}
+                                </li>
+                                <li class="col-lg-6">المشرفين:
+                                    {% if project.supervisors.all %}
+                                        {% for sup in project.supervisors.all %}
+                                            {{ sup }} -
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="no-data">لا يوجد مشرفين.</span>
+                                    {% endif %}
+                                </li>
+                                <li><span>أعضاء الفريق:</span>
+                                    <ul class="p-0 students-grid">
+                                        {% if project.students.all %}
+                                            {% for student in project.students.all %}
+                                            <li class=" mb-2">
+                                                <a href="{% url 'profile_user' student.username %}">
+                                                    {{ student.get_full_name|default:student.username }}
+                                                </a>
+                                            </li>
+                                            {% endfor %}
+                                        {% else %}
+                                            <li class="no-data">لا يوجد طلاب.</li>
+                                        {% endif %}
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Card -->
+        <div class="col-xl-3 col-lg-4 col-sm-6 projects_item">
+            <div class="best_product_item best_product_item_two shop_product">
+                <div class="img" style='height:180px;'>
+                    {% if project.images %}
+                    <a href="{% url 'project:project_detail' project.slug %}" class="h-100">
+                        <img src="{{ project.images.url }}" class="h-100" alt="project">
+                    </a>
+                    {% else %}
+                    <a href="#"><img src="https://images.pexels.com/photos/45718/pexels-photo-45718.jpeg?auto=compress&cs=tinysrgb&w=600" alt="no image"></a>
+                    {% endif %}
+                    <div class="pr_ribbon">
+                        <span class="product-badge">{{ project.graduation_year }}</span>
+                    </div>
+                    <div class="hover_item">
+                        <span data-bs-toggle="tooltip" data-bs-placement="right" title="معلومات عامه">
+                            <button class="quick_button" data-bs-toggle="modal" data-bs-target="#projectQuickView{{ project.id }}">
+                                <i class="arrow_move"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                <div class="bj_new_pr_content">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'project:project_detail' project.slug %}">
+                            <h4 class="bj_new_pr_title mb-2">{{ project.title|truncatechars:30 }}</h4>
+                        </a>
+                    {% else %}
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#projectQuickView{{ project.id }}">
+                            <h4 class="bj_new_pr_title mb-2">{{ project.title|truncatechars:30 }}</h4>
+                        </a>
+                    {% endif %}
+                
+                    <div class="bj_pr_meta d-flex">
+                        <div class="book_price"><i class="fa-solid fa-thumbs-up m-1"></i>{{ project.likes.count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

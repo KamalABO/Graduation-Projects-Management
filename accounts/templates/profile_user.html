@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block body %}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/account/profile_user.css' %}">
+
+<!-- Main Content -->
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+       
+        <!-- Main Content Column -->
+        <div class="col-lg-9">
+            <div class="bj_author_single d-flex flex-column flex-md-row align-items-center">
+                {% if user.profile.image %}
+                <img src="{{ user.profile.image.url }}" alt="Profile Picture" class="profile-image me-md-4 mb-4 mb-md-0"
+                     onerror="this.onerror=null;this.src='{% static 'img/default-avatar.png' %}';">
+                {% else %}
+                <img src="{% static 'img/default-avatar.png' %}" alt="Profile Picture" class="profile-image me-md-4 mb-4 mb-md-0">
+                {% endif %}
+                
+                <div class="bj_author_single_content">
+                    <h2 class="mb-3" style="color: var(--primary-color);">
+                        {% if user.get_full_name %}
+                            {{ user.get_full_name|default_if_none:user.username }}
+                        {% else %}
+                            {{ user.profile.full_name }}
+                        {% endif %}
+                    </h2>
+                    
+                    
+                    <ul class="book_info list-unstyled">
+                        <li class="mb-2"><span>المسمى الوظيفي:</span> {{ user.profile.job_title|default:"غير محدد" }}</li>
+                        {% comment %} <li class="mb-2"><span>الرقم التعريفي:</span> {{ user.profile.national_id|default:"غير محدد" }}</li> {% endcomment %}
+                        {% if not user.is_staff %}
+                        <li class="mb-2"><span>السنة الدراسية:</span> {{ user.profile.grade|default:"غير محدد" }}</li>
+                        <li class="mb-2"><span>الشعبة:</span> {{ user.profile.department|default:"غير محدد" }}</li>
+                        {% endif %}
+                        {% comment %} <li class="mb-2"><span>تاريخ الميلاد:</span> {{ user.profile.date_of_birth|date:"Y-m-d"|default:"غير محدد" }}</li> {% endcomment %}
+                        <li class="mb-2"><span>رقم الهاتف:</span> {{ user.profile.phone_number|default:"غير محدد" }}</li>
+                        <li class="mb-2"><span>العنوان:</span> {{ user.profile.address|default:"غير محدد" }}</li>
+                    </ul>
+                    
+                    <div class="social-links mt-3">
+                        {% if user.profile.porfolio_link %}
+                        <a href="{{ user.profile.porfolio_link }}" class="text-decoration-none me-2" target="_blank">
+                            <i class="fas fa-globe fa-lg" style="color: var(--primary-color);"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if user.profile.linkedin_link %}
+                        <a href="{{ user.profile.linkedin_link }}" class="text-decoration-none me-2" target="_blank">
+                            <i class="fab fa-linkedin-in fa-lg" style="color: var(--primary-color);"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if user.profile.instagram_link %}
+                        <a href="{{ user.profile.instagram_link }}" class="text-decoration-none me-2" target="_blank">
+                            <i class="fab fa-instagram fa-lg" style="color: var(--primary-color);"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if user.profile.whatsapp_number %}
+                        <a href="https://wa.me/{{ user.profile.whatsapp_number }}" class="text-decoration-none" target="_blank">
+                            <i class="fab fa-whatsapp fa-lg" style="color: var(--primary-color);"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Sections -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="info-card h-100">
+                        <h4 class="mb-3" style="color: var(--primary-color);">السيرة الذاتية</h4>
+                        <p>{{ user.profile.short_bio|default:"لا يوجد سيرة ذاتية متاحة." }}</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="info-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 style="color: var(--primary-color);">الخبرات</h4>
+                        </div>
+                        
+                        {% for experience in user.profile.experiences.all %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <h5>{{ experience.position }}</h5>
+                            <p class="text-muted mb-1">{{ experience.company }}</p>
+                            <p class="text-muted small">
+                                {{ experience.from_date|date:"Y" }} - 
+                                {% if experience.to_date %}{{ experience.to_date|date:"Y" }}{% else %}حتى الآن{% endif %}
+                            </p>
+                            
+                            
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">لا توجد خبرات مضافة حتى الآن.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+        
+        </div>
+    </div>
+</div>
+
+
+<!-- Font Awesome -->
+<script src="https://kit.fontawesome.com/your-code.js" crossorigin="anonymous"></script>
+
+
+
+{% endblock body %}

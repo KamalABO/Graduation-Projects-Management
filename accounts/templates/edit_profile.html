@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="{% static 'css/account/edit_profile.css' %}">
+<section class="profile-edit-section" style="background-color:#f5f5f5; margin-top:65px; padding:50px 0;">
+<div class="profile-container cont">
+
+    <form method="post" enctype="multipart/form-data" id="profileForm">
+      {% csrf_token %}
+
+      <!-- Profile Picture + Upload -->
+      <div style="text-align:center; margin-bottom:30px;">
+        <img id="avatarPreview" 
+          src="{% if form.instance.image %}{{ form.instance.image.url }}{% else %}{% static 'img/default-avatar.png' %}{% endif %}" 
+          alt="Profile Picture" 
+          style="width:150px; height:150px; object-fit:cover; border-radius:50%; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: transform 0.3s ease; margin-bottom:15px;">
+
+        <label for="id_image" class="lab-img">
+          تغيير الصورة
+        </label>
+        {{ form.image }}
+
+      </div>
+
+      <div class="edit" style="">
+        <!-- Phone Number -->
+        <div style="position:relative;">
+          {{ form.phone_number }}
+          <label class="floating-label">رقم الهاتف</label>
+        </div>
+
+        <!-- Job Title -->
+        <div style="position:relative;">
+          {{ form.job_title }}
+          <label class="floating-label">مسمى وظيفي</label>
+        </div>
+
+        <!-- WhatsApp Number -->
+        <div style="position:relative;">
+          {{ form.whatsapp_number }}
+          <label class="floating-label">رقم الواتساب</label>
+        </div>
+
+        <!-- LinkedIn Link -->
+        <div style="position:relative;">
+          {{ form.linkedin_link }}
+          <label class="floating-label">رابط لينكدإن</label>
+        </div>
+
+        <!-- Instagram Link -->
+        <div style="position:relative;">
+          {{ form.instgram_link }}
+          <label class="floating-label">رابط الانستقرام</label>
+        </div>
+
+        <!-- Portfolio Link -->
+        <div style="position:relative;">
+          {{ form.porfolio_link }}
+          <label class="floating-label">رابط الصفحة الخاصة بك</label>
+        </div>
+
+        <!-- Address -->
+        <div style="position:relative;">
+          {{ form.address }}
+          <label class="floating-label">العنوان</label>
+        </div>
+
+        <!-- Short Bio -->
+        <div style="position:relative; grid-column: 1 / -1;">
+          {{ form.short_bio }}
+          <label class="floating-label">سيرة ذاتية قصيرة</label>
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <div style="text-align:center; margin-top:30px;">
+        <button class="but" type="submit"> حفظ </button>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<script>
+  // Show image preview on file select
+  const imageInput = document.getElementById('id_image');
+  const avatarPreview = document.getElementById('avatarPreview');
+
+  imageInput.addEventListener('change', function() {
+    const file = this.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        avatarPreview.src = e.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

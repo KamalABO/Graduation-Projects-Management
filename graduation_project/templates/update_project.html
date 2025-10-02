@@ -1,0 +1,717 @@
+{% extends "base.html" %}
+{% load bootstrap5 %}
+{% block body %}
+
+<section class="project-update-section py-5" style="background-color: #f8f9fa;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header ver text-white py-3">
+                        <h3 class="card-title text-center mb-0">تحديث مشروع التخرج 🎓</h3>
+                    </div>
+                    
+                    <!-- Display Django Messages -->
+                    {% if messages %}
+                        <div class="messages px-4 pt-3">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show 
+                                    {% if message.tags == 'success' %}bg-success text-white
+                                    {% elif message.tags == 'error' %}bg-danger text-white
+                                    {% elif message.tags == 'warning' %}bg-warning text-dark
+                                    {% else %}bg-info text-white
+                                    {% endif %}" role="alert">
+                                    <i class="fas 
+                                        {% if message.tags == 'success' %}fa-check-circle
+                                        {% elif message.tags == 'error' %}fa-exclamation-circle
+                                        {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                                        {% else %}fa-info-circle
+                                        {% endif %} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body p-4">
+                        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Basic Information Section -->
+                            <div class="mb-5">
+                                <h5 class="section-title mb-4 pb-2 border-bottom">
+                                    <i class="fas fa-info-circle me-2"></i>المعلومات الأساسية
+                                </h5>
+                                
+                                <div class="row g-3">
+                                    <!-- Project Title -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" id="id_title" name="title" 
+                                                   value="{{ form.title.value|default_if_none:'' }}" required
+                                                   placeholder="عنوان المشروع بالإنجليزية">
+                                            <label for="id_title">عنوان المشروع بالإنجليزية</label>
+                                            {% if form.title.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.title.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" id="id_title_ar" name="title_ar" 
+                                                   value="{{ form.title_ar.value|default_if_none:'' }}" required
+                                                   placeholder="عنوان المشروع بالعربية">
+                                            <label for="id_title_ar">عنوان المشروع بالعربية</label>
+                                            {% if form.title_ar.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.title_ar.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Graduation Year -->
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="id_graduation_year" 
+                                                   name="graduation_year" value="{{ form.graduation_year.value|default_if_none:'' }}" 
+                                                   required placeholder="سنة التخرج">
+                                            <label for="id_graduation_year">سنة التخرج</label>
+                                            {% if form.graduation_year.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.graduation_year.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Category -->
+                                    <div class="col-md-8">
+                                        <div class="form-floating">
+                                            <div class="dropdown">
+                                                <button class="form-control text-start dropdown-toggle d-flex align-items-center" 
+                                                        type="button" id="categoryDropdown" data-bs-toggle="dropdown" 
+                                                        aria-expanded="false" style="height: 58px;">
+                                                    {% if form.instance.category %}
+                                                        {{ form.instance.category }}
+                                                    {% else %}
+                                                        اختر مجال المشروع
+                                                    {% endif %}
+                                                </button>
+                                                <ul class="dropdown-menu w-100" aria-labelledby="categoryDropdown">
+                                                    <li class="px-3 py-2">
+                                                        <input type="text" class="form-control mb-2" 
+                                                               id="id_search_category" placeholder="ابحث عن مجال...">
+                                                    </li>
+                                                    <div class="dropdown-divider"></div>
+                                                    {% for category in form.fields.category.queryset %}
+                                                        <li>
+                                                            <a class="dropdown-item category-item" href="#" 
+                                                               data-value="{{ category.id }}">
+                                                                {{ category }}
+                                                            </a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                                <input type="hidden" name="category" id="selected_category" 
+                                                       value="{{ form.instance.category.id|default_if_none:'' }}">
+                                            </div>
+                                            <label for="categoryDropdown">مجال المشروع</label>
+                                            {% if form.category.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.category.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Descriptions -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <textarea class="form-control" id="id_description" name="description" 
+                                                      style="height: 120px" required>{{ form.description.value|default_if_none:'' }}</textarea>
+                                            <label for="id_description">وصف المشروع</label>
+                                            {% if form.description.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.description.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <textarea class="form-control" id="id_sub_description" name="sub_description" 
+                                                      style="height: 120px" required>{{ form.sub_description.value|default_if_none:'' }}</textarea>
+                                            <label for="id_sub_description">الوصف المختصر</label>
+                                            {% if form.sub_description.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.sub_description.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Team Members Section -->
+                            <div class="mb-5">
+                                <h5 class="section-title mb-4 pb-2 border-bottom">
+                                    <i class="fas fa-users me-2"></i>فريق المشروع
+                                </h5>
+                                
+                                <div class="row g-3">
+                                    <!-- Doctor -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <div class="dropdown">
+                                                <button class="form-control text-start dropdown-toggle d-flex align-items-center" 
+                                                        type="button" id="doctorDropdown" data-bs-toggle="dropdown" 
+                                                        aria-expanded="false" style="height: 58px;">
+                                                    {% if form.instance.doctor %}
+                                                        {{ form.instance.doctor }}
+                                                    {% else %}
+                                                        اختر الدكتور المشرف
+                                                    {% endif %}
+                                                </button>
+                                                <ul class="dropdown-menu w-100" aria-labelledby="doctorDropdown">
+                                                    <li class="px-3 py-2">
+                                                        <input type="text" class="form-control mb-2" 
+                                                               id="id_search_doctor" placeholder="ابحث عن دكتور...">
+                                                    </li>
+                                                    <div class="dropdown-divider"></div>
+                                                    {% for doctor in form.fields.doctor.queryset %}
+                                                        <li>
+                                                            <a class="dropdown-item doctor-item" href="#" 
+                                                               data-value="{{ doctor.id }}">
+                                                                {{ doctor }}
+                                                            </a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                                <input type="hidden" name="doctor" id="selected_doctor" 
+                                                       value="{{ form.instance.doctor.id|default_if_none:'' }}">
+                                            </div>
+                                            <label for="doctorDropdown">الدكتور المشرف</label>
+                                            {% if form.doctor.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.doctor.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Supervisors -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <div class="dropdown">
+                                                <button class="form-control text-start dropdown-toggle d-flex align-items-center" 
+                                                        type="button" id="supervisorsDropdown" data-bs-toggle="dropdown" 
+                                                        aria-expanded="false" style="height: 58px;">
+                                                    {% if form.instance.supervisors.all %}
+                                                        {% for supervisor in form.instance.supervisors.all %}
+                                                            {{ supervisor }}{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        اختر المشرفين
+                                                    {% endif %}
+                                                </button>
+                                                <ul class="dropdown-menu w-100" aria-labelledby="supervisorsDropdown">
+                                                    <li class="px-3 py-2">
+                                                        <input type="text" class="form-control mb-2" 
+                                                               id="id_search_supervisors" placeholder="ابحث عن مشرفين...">
+                                                    </li>
+                                                    <div class="dropdown-divider"></div>
+                                                    {% for supervisor in form.fields.supervisors.queryset %}
+                                                        <li>
+                                                            <a class="dropdown-item supervisor-item" href="#" 
+                                                               data-value="{{ supervisor.id }}">
+                                                                <input class="form-check-input me-2" type="checkbox" 
+                                                                       name="supervisors" value="{{ supervisor.id }}"
+                                                                       id="supervisor_{{ supervisor.id }}"
+                                                                       {% if supervisor in form.instance.supervisors.all %}checked{% endif %}>
+                                                                {{ supervisor }}
+                                                            </a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                            <label for="supervisorsDropdown">المشرفون</label>
+                                            {% if form.supervisors.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.supervisors.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Students -->
+                                    <div class="col-md-12">
+                                        <div class="form-floating">
+                                            <div class="dropdown">
+                                                <button class="form-control text-start dropdown-toggle d-flex align-items-center" 
+                                                        type="button" id="studentsDropdown" data-bs-toggle="dropdown" 
+                                                        aria-expanded="false" style="height: 58px;">
+                                                    {% if form.instance.students.all %}
+                                                        {% for student in form.instance.students.all %}
+                                                            {{ student }}{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        اختر الطلاب
+                                                    {% endif %}
+                                                </button>
+                                                <ul class="dropdown-menu w-100" aria-labelledby="studentsDropdown">
+                                                    <li class="px-3 py-2">
+                                                        <input type="text" class="form-control mb-2" 
+                                                               id="id_search_students" placeholder="ابحث عن طلاب...">
+                                                    </li>
+                                                    <div class="dropdown-divider"></div>
+                                                    {% for student in form.fields.students.queryset %}
+                                                        <li>
+                                                            <a class="dropdown-item student-item" href="#" 
+                                                               data-value="{{ student.id }}">
+                                                                <input class="form-check-input me-2" type="checkbox" 
+                                                                       name="students" value="{{ student.id }}"
+                                                                       id="student_{{ student.id }}"
+                                                                       {% if student in form.instance.students.all %}checked{% endif %}>
+                                                                {{ student }}
+                                                            </a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                            <label for="studentsDropdown">الطلاب</label>
+                                            {% if form.students.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.students.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Media Section -->
+                            <div class="mb-5">
+                                <h5 class="section-title mb-4 pb-2 border-bottom">
+                                    <i class="fas fa-images me-2"></i>الوسائط المتعددة
+                                </h5>
+                                
+                                <div class="row g-3">
+                                    <!-- Main Image -->
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-body">
+                                                <h6 class="card-title">الصورة الرئيسية</h6>
+                                                <div class="text-center mb-3">
+                                                    {% if form.instance.images %}
+                                                        <img src="{{ form.instance.images.url }}" 
+                                                             class="img-thumbnail main-image-preview" 
+                                                             alt="الصورة الرئيسية" style="max-height: 200px;">
+                                                    {% else %}
+                                                        <div class="bg-light d-flex align-items-center justify-content-center" 
+                                                             style="height: 200px;">
+                                                            <i class="fas fa-image fa-3x text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="d-grid">
+                                                    <input type="file" class="form-control" id="id_images" 
+                                                           name="images" accept="image/*" onchange="previewMainImage(this)">
+                                                </div>
+                                                {% if form.images.errors %}
+                                                    <div class="invalid-feedback d-block mt-2">
+                                                        {{ form.images.errors }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                         
+                    <!-- صور المشروع -->
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">صور المشروع</h6>
+
+                                    {% if existing_images %}
+                                        <div class="image-gallery mb-3">
+                                            {% for image in existing_images %}
+                                                <div class="image-thumbnail-wrapper position-relative d-inline-block m-2">
+                                                    <img src="{{ image.image.url }}" 
+                                                        class="img-thumbnail project-image" 
+                                                        alt="صورة المشروع"
+                                                        style="width: 120px; height: 120px; object-fit: cover;">
+                                                    
+                                                    <a href="{% url 'project:delete_project_image' project_slug=project.slug image_id=image.id %}"
+                                                    class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                                    style="transform: translate(30%, -30%);"
+                                                    onclick="return confirm('هل أنت متأكد من حذف هذه الصورة؟');">
+                                                        <i class="fas fa-times"></i>
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="bg-light d-flex align-items-center justify-content-center mb-3" style="height: 150px;">
+                                            <i class="fas fa-images fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="d-grid">
+                                        <input type="file" class="form-control" id="id_project_images" 
+                                            name="project_images" multiple accept="image/*">
+                                    </div>
+                                    <small class="text-muted">يمكنك تحميل أي عدد من الصور</small>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                                    <!-- Video -->
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-body">
+                                                <h6 class="card-title">فيديو المشروع</h6>
+                                                {% if existing_video %}
+                                                    <div class="video-preview mb-3">
+                                                        <video controls class="w-100" style="max-height: 200px;">
+                                                            <source src="{{ existing_video }}" type="video/mp4">
+                                                            متصفحك لا يدعم تشغيل الفيديو
+                                                        </video>
+                                                        <div class="form-check mt-2">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                   id="remove_video" name="remove_video">
+                                                            <label class="form-check-label" for="remove_video">
+                                                                حذف الفيديو الحالي
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="bg-light d-flex align-items-center justify-content-center mb-3" 
+                                                         style="height: 150px;">
+                                                        <i class="fas fa-video fa-3x text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="d-grid">
+                                                    <input type="file" class="form-control" id="id_video" 
+                                                           name="video" accept="video/*">
+                                                </div>
+                                                {% if form.video.errors %}
+                                                    <div class="invalid-feedback d-block mt-2">
+                                                        {{ form.video.errors }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- PDF File -->
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-body">
+                                                <h6 class="card-title">ملف المشروع (PDF)</h6>
+                                                {% if existing_book_pdf %}
+                                                    <div class="pdf-preview mb-3">
+                                                        <div class="d-flex align-items-center bg-light p-3 rounded">
+                                                            <i class="fas fa-file-pdf fa-3x text-danger me-3"></i>
+                                                            <div>
+                                                                <a href="{{ existing_book_pdf }}" target="_blank" 
+                                                                   class="d-block mb-1">عرض الملف الحالي</a>
+                                                                <small class="text-muted">
+                                                                    {{ existing_book_pdf.size|filesizeformat }}
+                                                                </small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-check mt-2">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                   id="remove_pdf" name="remove_pdf">
+                                                            <label class="form-check-label" for="remove_pdf">
+                                                                حذف الملف الحالي
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="bg-light d-flex align-items-center justify-content-center mb-3" 
+                                                         style="height: 150px;">
+                                                        <i class="fas fa-file-pdf fa-3x text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="d-grid">
+                                                    <input type="file" class="form-control" id="id_book_pdf" 
+                                                           name="book_pdf" accept=".pdf">
+                                                </div>
+                                                {% if form.book_pdf.errors %}
+                                                    <div class="invalid-feedback d-block mt-2">
+                                                        {{ form.book_pdf.errors }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn ver btn-lg px-5 py-3">
+                                    <i class="fas fa-save me-2"></i>حفظ التغييرات
+                                </button>
+                                {% comment %} <a href="{% url 'project_detail' form.instance.id %}" class="btn btn-outline-secondary btn-lg px-5 py-3 ms-2"> {% endcomment %}
+                                    {% comment %} <i class="fas fa-times me-2"></i>إلغاء {% endcomment %}
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .project-update-section {
+        min-height: 100vh;
+    }
+        .ver{
+        background:rgba(0, 70, 88, 0.78);
+    }
+    
+    .section-title {
+        color: #2c3e50;
+        font-weight: 600;
+        position: relative;
+    }
+    
+    .section-title i {
+        color: rgba(0, 70, 88, 0.78);
+    }
+    
+    .form-floating label {
+        padding: 1rem 0.75rem;
+    }
+    
+    .dropdown-menu {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .dropdown-item {
+        cursor: pointer;
+        padding: 0.5rem 1rem;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .image-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+    }
+    
+    .image-thumbnail-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .delete-image-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 25px;
+        height: 25px;
+        padding: 0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .main-image-preview, .project-image {
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .main-image-preview:hover, .project-image:hover {
+        transform: scale(1.05);
+    }
+    
+    @media (max-width: 768px) {
+        .form-floating label {
+            padding: 0.5rem 0.75rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Category Dropdown
+        const categoryDropdown = document.getElementById('categoryDropdown');
+        const selectedCategory = document.getElementById('selected_category');
+        const searchCategoryInput = document.getElementById('id_search_category');
+        
+        // Filter category items
+        searchCategoryInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const items = document.querySelectorAll('.category-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Select category
+        document.querySelectorAll('.category-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                categoryDropdown.textContent = this.textContent;
+                selectedCategory.value = this.getAttribute('data-value');
+            });
+        });
+        
+        // Doctor Dropdown
+        const doctorDropdown = document.getElementById('doctorDropdown');
+        const selectedDoctor = document.getElementById('selected_doctor');
+        const searchDoctorInput = document.getElementById('id_search_doctor');
+        
+        // Filter doctor items
+        searchDoctorInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const items = document.querySelectorAll('.doctor-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Select doctor
+        document.querySelectorAll('.doctor-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                doctorDropdown.textContent = this.textContent;
+                selectedDoctor.value = this.getAttribute('data-value');
+            });
+        });
+        
+        // Supervisors Dropdown
+        const supervisorsDropdown = document.getElementById('supervisorsDropdown');
+        const searchSupervisorsInput = document.getElementById('id_search_supervisors');
+        
+        // Filter supervisors items
+        searchSupervisorsInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const items = document.querySelectorAll('.supervisor-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Update supervisors dropdown button text
+        document.querySelectorAll('input[name="supervisors"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const selected = Array.from(document.querySelectorAll('input[name="supervisors"]:checked'))
+                                    .map(el => el.closest('.supervisor-item').textContent.trim())
+                                    .join(', ');
+                
+                supervisorsDropdown.textContent = selected || 'اختر المشرفين';
+            });
+        });
+        
+        // Students Dropdown
+        const studentsDropdown = document.getElementById('studentsDropdown');
+        const searchStudentsInput = document.getElementById('id_search_students');
+        
+        // Filter students items
+        searchStudentsInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const items = document.querySelectorAll('.student-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Update students dropdown button text
+        document.querySelectorAll('input[name="students"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const selected = Array.from(document.querySelectorAll('input[name="students"]:checked'))
+                                    .map(el => el.closest('.student-item').textContent.trim())
+                                    .join(', ');
+                
+                studentsDropdown.textContent = selected || 'اختر الطلاب';
+            });
+        });
+        
+        // Delete image buttons
+        document.querySelectorAll('.delete-image-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const imageId = this.getAttribute('data-image-id');
+                if (confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+                    fetch(`/delete-project-image/${imageId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('.image-thumbnail-wrapper').remove();
+                        }
+                    });
+                }
+            });
+        });
+    });
+    
+    function previewMainImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.querySelector('.main-image-preview').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    
+    function validateImageCount(input) {
+        if (input.files.length > 4) {
+            alert('يمكنك تحميل حتى 4 صور فقط.');
+            input.value = '';
+        }
+    }
+</script>
+
+{% endblock body %}
